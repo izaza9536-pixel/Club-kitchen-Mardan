@@ -13,7 +13,7 @@ A food-ordering front-end web page for **Club Kitchen Mardan**, built with plain
 
 ## How to run
 
-Open `index.html` in any browser. Everything (styles, scripts and menu photos) is inside the single file, so no server or internet connection is needed.
+Open `index.html` in any browser. Everything (styles and scripts) is inside the single file, so no server or internet connection is needed.
 
 ## About
 
