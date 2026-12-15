@@ -387,7 +387,7 @@ CHICKEN.forEach(function(it){ addCard("chickenGrid", it.name, it.price, "chicken
 MORE.forEach(function(it){ addCard("moreGrid", it.name, it.price, it.img, "", '<p class="desc">' + it.desc + '</p>'); });
 // Burgers have two buttons: burger only, or combo (fries + drink)
 BURGERS.forEach(function(b){
-  var c = makeCard('<article class="card" data-name="' + b.name.toLowerCase() + '">' + b.name + ' at Club Kitchen" loading="lazy">' +
+  var c = makeCard('<article class="card" data-name="' + b.name.toLowerCase() + '">' +
     '<div class="body"><h3>' + b.name + '</h3><p class="desc">' + b.desc + '</p>' +
     '<div class="addrow"><span class="price">' + rs(b.burger) + ' <small>burger</small></span>' +
     '<button class="addbtn" type="button">Add Burger</button></div>' +
@@ -404,7 +404,7 @@ function addPizza(boxId, flavour, sizes, group){
   sizes.forEach(function(s, i){
     options += '<option value="' + s[1] + '"' + (i == 0 ? " selected" : "") + '>' + s[0] + " — " + rs(s[1]) + '</option>';
   });
-  var c = makeCard('<article class="card" data-name="' + (group + " pizza " + flavour).toLowerCase() + '">' + flavour + ' pizza at Club Kitchen" loading="lazy">' +
+  var c = makeCard('<article class="card" data-name="' + (group + " pizza " + flavour).toLowerCase() + '">' +
     '<div class="body"><span class="tag">' + group + '</span><h3>' + flavour + ' Pizza</h3>' +
     '<div><label class="flabel">Choose a size</label>' +
     '<select class="size" aria-label="Size for ' + flavour + ' pizza">' + options + '</select></div>' +
