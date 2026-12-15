@@ -26,3 +26,9 @@ each order to the `orders` table, and `admin.html` is a login-protected page
 where the restaurant can see incoming orders and mark them done.
 Row Level Security allows anyone to place an order, but only the logged-in
 admin can read or update orders.
+
+## Project files
+
+- `index.html` — the food ordering page (front-end + order saving)
+- `admin.html` — admin login page to view and complete orders
+- `database.sql` — database table and security policies (Supabase SQL)
