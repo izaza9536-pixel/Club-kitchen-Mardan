@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club Kitchen — Orders Admin</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#fff8ec;color:#17130a;margin:0;padding:20px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:1.6rem}
+  .card{background:#fff;border:2px solid #17130a;border-radius:14px;padding:16px;margin:14px 0;box-shadow:5px 5px 0 #17130a}
+  label{display:block;font-weight:700;margin:10px 0 4px}
+  input{width:100%;padding:10px;border:2px solid #17130a;border-radius:8px;box-sizing:border-box}
+  button{background:#c8102e;color:#fff;border:2px solid #17130a;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer;margin-top:14px}
+  button.ghost{background:#fff;color:#17130a}
+  .order h3{margin:0 0 6px}
+  .meta{color:#555;font-size:.92rem}
+  .items{margin:8px 0;padding-left:18px}
+  .total{font-weight:800}
+  .status{display:inline-block;background:#ffe1a8;border-radius:999px;padding:2px 12px;font-weight:700;font-size:.85rem}
+  .status.done{background:#cdeecd}
+  #msg{font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Club Kitchen Mardan — Orders</h1>
+
+  <div class="card" id="loginBox">
+    <h2>Admin login</h2>
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="admin email">
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="password">
+    <button id="loginBtn" type="button">Login</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="ordersBox" style="display:none">
+    <button id="refreshBtn" type="button">Refresh orders</button>
+    <button id="logoutBtn" type="button" class="ghost">Logout</button>
+    <div id="orders"></div>
+  </div>
+</div>
+
+<script>
+// Same Supabase project as the ordering page
+var SUPABASE_URL = "https://xuggedelxeipbcqghjrd.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1Z2dlZGVseGVpcGJjcWdoanJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTM4MDMsImV4cCI6MjExMjkyOTgwM30.WmdyQTrFt_nlMPTrnEpCR0JSJ6MaYPCRXVdDuYDQvnI";
+var token = localStorage.getItem("ck_admin_token") || "";
+
+function headers(){
+  return {
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + (token || SUPABASE_KEY),
+    "Content-Type": "application/json"
+  };
+}
+
+function showOrders(){
+  document.getElementById("loginBox").style.display = token ? "none" : "block";
+  document.getElementById("ordersBox").style.display = token ? "block" : "none";
+  if(!token) return;
+  fetch(SUPABASE_URL + "/rest/v1/orders?select=*&order=created_at.desc", {headers: headers()})
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      var box = document.getElementById("orders");
+      box.innerHTML = "";
+      if(!rows.length){ box.innerHTML = "<p>No orders yet.</p>"; return; }
+      rows.forEach(function(o){
+        var items = (o.items || []).map(function(i){
+          return "<li>" + i.qty + " × " + i.name + " — Rs " + (i.price * i.qty) + "</li>";
+        }).join("");
+        var div = document.createElement("div");
+        div.className = "card order";
+        div.innerHTML =
+          "<h3>" + o.order_no + " — " + o.customer_name +
+          ' <span class="status' + (o.status == "done" ? " done" : "") + '">' + o.status + "</span></h3>" +
+          '<p class="meta">' + new Date(o.created_at).toLocaleString() + " · " + o.phone +
+          " · " + o.address + " · " + o.distance_km + " km · " + o.payment + "</p>" +
+          '<ul class="items">' + items + "</ul>" +
+          '<p class="total">Total: Rs ' + o.total + " (subtotal Rs " + o.subtotal +
+          ", GST Rs " + o.gst + ", delivery Rs " + o.delivery + ")</p>" +
+          (o.status == "done" ? "" : '<button type="button">Mark done</button>');
+        var btn = div.querySelector("button");
+        if(btn) btn.onclick = function(){ markDone(o.id); };
+        box.appendChild(div);
+      });
+    });
+}
+
+function markDone(id){
+  fetch(SUPABASE_URL + "/rest/v1/orders?id=eq." + id, {
+    method: "PATCH",
+    headers: headers(),
+    body: JSON.stringify({status: "done"})
+  }).then(showOrders);
+}
+
+document.getElementById("loginBtn").onclick = function(){
+  var email = document.getElementById("email").value.trim();
+  var password = document.getElementById("password").value;
+  fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify({email: email, password: password})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.access_token){
+      token = d.access_token;
+      localStorage.setItem("ck_admin_token", token);
+      showOrders();
+    } else {
+      document.getElementById("msg").textContent = "Login failed — check email and password.";
+    }
+  });
+};
+
+document.getElementById("refreshBtn").onclick = showOrders;
+document.getElementById("logoutBtn").onclick = function(){
+  token = "";
+  localStorage.removeItem("ck_admin_token");
+  showOrders();
+};
+
+showOrders();
+</script>
+</body>
+</html>

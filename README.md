@@ -18,3 +18,11 @@ Open `index.html` in any browser. Everything (styles and scripts) is inside the 
 ## About
 
 Built by Izaz Ahmad as a Human–Computer Interaction course project at Abdul Wali Khan University, Mardan. The menu and prices come from the restaurant's real menu.
+
+## Backend
+
+Orders are saved in a Supabase (PostgreSQL) database. The ordering page sends
+each order to the `orders` table, and `admin.html` is a login-protected page
+where the restaurant can see incoming orders and mark them done.
+Row Level Security allows anyone to place an order, but only the logged-in
+admin can read or update orders.

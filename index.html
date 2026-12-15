@@ -493,6 +493,20 @@ document.getElementById("search").addEventListener("input", function(){
   document.getElementById("noResults").style.display = (!found && q != "") ? "block" : "none";
 });
 // Place the order
+// Backend (Supabase): every order is saved in the online database
+var SUPABASE_URL = "https://xuggedelxeipbcqghjrd.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1Z2dlZGVseGVpcGJjcWdoanJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTM4MDMsImV4cCI6MjExMjkyOTgwM30.WmdyQTrFt_nlMPTrnEpCR0JSJ6MaYPCRXVdDuYDQvnI";
+function saveOrder(order){
+  fetch(SUPABASE_URL + "/rest/v1/orders", {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(order)
+  }).catch(function(){ /* order still shows on screen if the network fails */ });
+}
 function placeOrder(ev){
   ev.preventDefault();
   var name = document.getElementById("fName").value.trim();
@@ -521,6 +535,13 @@ function placeOrder(ev){
     "Order number " + orderNo + " for " + name + ". Delivery to: " + address + ". Payment: " + (t.online ? "Online payment" : "Cash on delivery") + ".";
   document.getElementById("confirmTotal").textContent =
     "Grand Total: " + rs(t.total) + " (includes " + rs(t.gst) + " GST at " + (t.online ? "6%" : "10%") + " and " + rs(t.delivery) + " delivery" + (t.km > 0 ? " for " + t.km + " km round trip" : "") + ").";
+  var items = [];
+  for(var k in cart){ items.push({name: cart[k].name, qty: cart[k].qty, price: cart[k].price}); }
+  saveOrder({
+    order_no: orderNo, customer_name: name, phone: phone, address: address,
+    distance_km: t.km, payment: t.online ? "online" : "cash", items: items,
+    subtotal: t.subtotal, gst: t.gst, delivery: t.delivery, total: t.total
+  });
   var box = document.getElementById("confirmBox");
   box.style.display = "block";
   box.scrollIntoView({behavior:"smooth", block:"center"});
